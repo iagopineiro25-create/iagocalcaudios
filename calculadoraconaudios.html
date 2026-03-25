@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora PRO con Sonidos</title>
+<style>
+  body {
+    background: #0a0a0a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+  }
+  .calculator {
+    background: #111;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px #0ff;
+  }
+  #display {
+    width: 100%;
+    height: 60px;
+    margin-bottom: 10px;
+    font-size: 2em;
+    text-align: right;
+    background: black;
+    color: #0ff;
+    border: none;
+    padding: 10px;
+  }
+  #display:disabled {
+    background: #222;
+    color: #555;
+  }
+  button {
+    width: 60px;
+    height: 60px;
+    margin: 5px;
+    font-size: 1.5em;
+    border: none;
+    border-radius: 10px;
+    background: #111;
+    color: white;
+    cursor: pointer;
+  }
+  button:hover {
+    box-shadow: 0 0 15px #0ff;
+  }
+</style>
+</head>
+<body>
+<div class="calculator">
+  <input type="text" id="display" disabled><br>
+  <button onclick="togglePower()">ON</button>
+  <button onclick="press('1')">1</button>
+  <button onclick="press('2')">2</button>
+  <button onclick="press('3')">3</button>
+  <button onclick="press('+')">+</button><br>
+  <button onclick="press('4')">4</button>
+  <button onclick="press('5')">5</button>
+  <button onclick="press('6')">6</button>
+  <button onclick="press('-')">-</button><br>
+  <button onclick="press('7')">7</button>
+  <button onclick="press('8')">8</button>
+  <button onclick="press('9')">9</button>
+  <button onclick="press('*')">*</button><br>
+  <button onclick="press('0')">0</button>
+  <button onclick="equal()">=</button>
+  <button onclick="clearDisplay()">C</button>
+  <button onclick="press('/')">/</button>
+</div>
+
+<!-- AUDIOS -->
+<audio id="sound0" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-45.m4a"></audio>
+<audio id="sound1" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-05.m4a"></audio>
+<audio id="sound2" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-14.m4a"></audio>
+<audio id="sound3" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-18.m4a"></audio>
+<audio id="sound4" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-21.m4a"></audio>
+<audio id="sound5" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-26.m4a"></audio>
+<audio id="sound6" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-29.m4a"></audio>
+<audio id="sound7" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-33.m4a"></audio>
+<audio id="sound8" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-36.m4a"></audio>
+<audio id="sound9" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-41-41.m4a"></audio>
+<audio id="soundPlus" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-17.m4a"></audio>
+<audio id="soundMinus" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-20.m4a"></audio>
+<audio id="soundTimes" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-23.m4a"></audio>
+<audio id="soundDivide" src="https://dn721905.ca.archive.org/0/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-29.m4a"></audio>
+<audio id="soundEqual" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-26.m4a"></audio>
+<audio id="soundClear" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-43-00.m4a"></audio>
+<audio id="soundOn" src="https://ia601003.us.archive.org/15/items/audio-2026-03-18-10-41-26_202603/AUDIO-2026-03-18-10-42-47.m4a"></audio>
+
+<script>
+let powered = false;
+const display = document.getElementById("display");
+const sounds = {
+  "0":"sound0","1":"sound1","2":"sound2","3":"sound3",
+  "4":"sound4","5":"sound5","6":"sound6","7":"sound7",
+  "8":"sound8","9":"sound9","+":"soundPlus","-":"soundMinus",
+  "*":"soundTimes","/":"soundDivide"
+};
+
+function playSound(id){
+  if (!powered && id !== "soundOn") return;
+  let original = document.getElementById(id);
+  if (!original) return;
+  let clone = original.cloneNode();
+  clone.play();
+}
+
+function togglePower(){
+  powered = !powered;
+  display.disabled = !powered;
+  display.value = "";
+  playSound("soundOn");
+}
+
+function press(value){
+  if (!powered) return;
+  let last = display.value.slice(-1);
+  if ("+-*/".includes(last) && "+-*/".includes(value)) return;
+  display.value += value;
+  playSound(sounds[value]);
+}
+
+function clearDisplay(){
+  if (!powered) return;
+  display.value = "";
+  playSound("soundClear");
+}
+
+function equal(){
+  if (!powered) return;
+  try {
+    display.value = Function("return " + display.value)();
+    playSound("soundEqual");
+  } catch {
+    display.value = "Error";
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (!powered && e.key !== "Enter") return;
+  if (!isNaN(e.key)) press(e.key);
+  if ("+-*/".includes(e.key)) press(e.key);
+  if (e.key === "Enter") equal();
+  if (e.key === "Backspace") display.value = display.value.slice(0,-1);
+  if (e.key.toLowerCase() === "c") clearDisplay();
+});
+</script>
+</body>
+</html>
